@@ -1,0 +1,73 @@
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Estilo visual
+sns.set(style="whitegrid")
+
+# Configuración
+NUM_LANZAMIENTOS = 10000
+NUM_CARAS_DADO = 6
+
+print("=== SIMULACIÓN DE MONTE CARLO - LANZAMIENTO DE DADOS ===\n")
+
+# 1. Simulación
+np.random.seed(42)
+lanzamientos = np.random.randint(1, NUM_CARAS_DADO + 1, NUM_LANZAMIENTOS)
+print(f"Se realizaron {NUM_LANZAMIENTOS:,} lanzamientos\n")
+
+# 2. Cálculo
+frecuencias = np.bincount(lanzamientos)[1:]
+prob_empiricas = frecuencias / NUM_LANZAMIENTOS
+prob_teoricas = np.full(NUM_CARAS_DADO, 1/NUM_CARAS_DADO)
+
+# Tabla de resultados
+print("RESULTADOS:")
+print("-" * 60)
+print(f"{'Cara':<6} {'Frecuencia':<12} {'Empírica':<12} {'Teórica':<12} {'Error %':<10}")
+print("-" * 60)
+
+for i in range(NUM_CARAS_DADO):
+    error = abs(prob_empiricas[i] - prob_teoricas[i]) / prob_teoricas[i] * 100
+    print(f"{i+1:<6} {frecuencias[i]:<12,} {prob_empiricas[i]:<12.4f} {prob_teoricas[i]:<12.4f} {error:<10.2f}")
+
+# 3. Gráficas
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
+
+# Frecuencias
+ax1.bar(range(1, 7), frecuencias)
+ax1.axhline(NUM_LANZAMIENTOS/6, linestyle='--')
+ax1.set_title("Frecuencias")
+ax1.set_xlabel("Cara del dado")
+ax1.set_ylabel("Cantidad")
+
+# Probabilidades
+x = np.arange(1, 7)
+ax2.bar(x - 0.2, prob_empiricas, 0.4, label="Empírica")
+ax2.bar(x + 0.2, prob_teoricas, 0.4, label="Teórica")
+ax2.set_title("Probabilidades")
+ax2.set_xlabel("Cara del dado")
+ax2.set_ylabel("Probabilidad")
+ax2.legend()
+
+plt.tight_layout()
+plt.show()
+
+# 4. Convergencia
+print("\n=== CONVERGENCIA ===")
+tamanos = [10, 100, 1000, 10000]
+errores = []
+
+for n in tamanos:
+    sim = np.random.randint(1, 7, n)
+    probs = np.bincount(sim, minlength=7)[1:] / n
+    error = np.mean(np.abs(probs - prob_teoricas))
+    errores.append(error)
+    print(f"n={n}: error = {error:.6f}")
+
+plt.plot(tamanos, errores, marker='o')
+plt.xscale('log')
+plt.title("Convergencia")
+plt.xlabel("Tamaño de muestra")
+plt.ylabel("Error")
+plt.show()
